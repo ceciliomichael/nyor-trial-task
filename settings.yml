@@ -1,0 +1,23 @@
+use_default_settings: true
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  secret_key: "nyor_trial_secret_key_12345"
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: ""
+  formats:
+    - html
+    - json
+
+engines:
+  - name: google
+    engine: google
+    disabled: true
+    
+  - name: duckduckgo
+    engine: duckduckgo
+    disabled: true

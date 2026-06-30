@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #b3391b; /* Burnt Sienna */
+  --color-surface: #f4f3f0; /* Warm off-white */
+  --color-ink: #111111; /* Near black */
+  --color-panel: #ffffff;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-dm-sans), sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-bricolage), sans-serif;
+  }
+
+  /* Enable pointer by default */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Thin scrollbar style */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  /* Firefox scrollbar */
+  * {
+    scrollbar-width: thin;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in-up {
+    animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
