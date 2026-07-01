@@ -104,6 +104,20 @@ export default function QAGuardPage() {
     }
   };
 
+  const handleDownloadJSON = () => {
+    const bundle = localStorage.getItem("nyor_content_bundle");
+    if (!bundle) return;
+    const blob = new Blob([bundle], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "allspaces_content_bundle.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <main className="flex-1 flex flex-col px-6 py-16 mx-auto max-w-screen-xl w-full min-h-screen">
       <div className="w-full max-w-[1000px] animate-fade-in-up">
@@ -228,7 +242,12 @@ export default function QAGuardPage() {
               <h1 className={`text-4xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'}`}>
                 {result?.is_flagged ? "Rejected Assets (Review Mode)" : "Final Approved Assets"}
               </h1>
-              <button onClick={() => setIsExporting(false)} className="px-6 py-2 bg-black/10 font-bold hover:bg-black/20">Close</button>
+              <div className="flex gap-2">
+                <button onClick={handleDownloadJSON} className="px-6 py-2 bg-[var(--color-ink)] text-white font-bold hover:brightness-110 flex items-center gap-2">
+                  <FileText size={16} /> Export JSON
+                </button>
+                <button onClick={() => setIsExporting(false)} className="px-6 py-2 bg-black/10 font-bold hover:bg-black/20">Close</button>
+              </div>
             </div>
             
             <div className="space-y-12">
