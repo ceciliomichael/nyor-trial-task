@@ -70,6 +70,16 @@ export function ProducerView() {
 
               {/* BUNDLE GRID */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                {/* Universal Hook (Full Width Featured) */}
+                <div className="col-span-1 lg:col-span-2 p-6 bg-[var(--color-accent)] text-white shadow-sm flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/80">
+                    <Type size={16} /> Campaign Universal Hook
+                  </div>
+                  <p className="text-2xl lg:text-3xl font-black leading-tight">
+                    "{bundle?.hook || <span className="text-white/40 animate-pulse">Drafting the core premise...</span>}"
+                  </p>
+                </div>
                 
                 {/* LinkedIn Post */}
                 <div className="p-6 bg-white border-2 border-black/10 shadow-sm flex flex-col gap-4">
@@ -168,14 +178,6 @@ export function ProducerView() {
                     </div>
                   </div>
 
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-widest text-black/50 block mb-3">
-                      Universal Hook
-                    </span>
-                    <p className="text-lg font-black leading-tight italic">
-                      "{bundle?.hook || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}"
-                    </p>
-                  </div>
                 </div>
 
               </div>

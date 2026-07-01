@@ -268,6 +268,14 @@ export default function QAGuardPage() {
 
                 return (
                   <>
+                    <div className="space-y-4 relative group">
+                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                        <h2 className="text-2xl font-bold flex items-center gap-2">Campaign Universal Hook</h2>
+                        <CopyButton text={bundle.hook} />
+                      </div>
+                      <div className="bg-[var(--color-accent)] text-white p-6 text-2xl font-black italic shadow-sm">"{bundle.hook}"</div>
+                    </div>
+
                     <div className={`space-y-4 relative group ${getHighlightClass(isRedditBroken)}`}>
                       <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
