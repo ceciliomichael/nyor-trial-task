@@ -198,6 +198,13 @@ export default function QAGuardPage() {
               {result.is_flagged ? (
                 <>
                   <button
+                    onClick={() => setIsExporting(true)}
+                    className="bg-black/10 text-black px-8 py-4 font-bold text-[17px] flex items-center gap-3 transition-transform hover:bg-black/20 active:scale-95"
+                  >
+                    <FileText size={20} />
+                    View Broken Assets
+                  </button>
+                  <button
                     onClick={handleFixIt}
                     disabled={isFixing}
                     className="bg-[var(--color-accent)] text-white px-8 py-4 font-bold text-[17px] flex items-center gap-3 transition-transform hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -228,26 +235,28 @@ export default function QAGuardPage() {
         )}
       </div>
 
-      {/* INLINE EXPORT / VIEW MODE */}
-      {(isExporting || result?.is_flagged) && (
-        <div className="w-full max-w-[1000px] mt-12 pt-12 border-t-2 border-black/10 animate-fade-in-up">
-          <div className="flex items-start justify-between mb-12">
-            <h1 className={`text-3xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'} flex flex-col`}>
-              {result?.is_flagged ? (
-                <>
-                  <span>Review Rejected Assets</span>
-                  <span className="text-lg text-red-900/60 mt-1">Highlighted items contain violations</span>
-                </>
-              ) : (
-                "Final Approved Assets"
-              )}
-            </h1>
-            <div className="flex gap-2">
-              <button onClick={handleDownloadJSON} className="px-6 py-2 bg-[var(--color-ink)] text-white font-bold hover:brightness-110 flex items-center gap-2">
-                <FileText size={16} /> Export JSON
-              </button>
+      {/* EXPORT / VIEW MODAL */}
+      {isExporting && (
+        <div className="fixed inset-0 bg-white z-50 overflow-y-auto p-12">
+          <div className="max-w-[800px] mx-auto animate-fade-in-up">
+            <div className="flex items-start justify-between mb-12">
+              <h1 className={`text-4xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'} flex flex-col`}>
+                {result?.is_flagged ? (
+                  <>
+                    <span>Rejected Assets</span>
+                    <span className="text-xl text-red-900/60 mt-2">(Review Mode)</span>
+                  </>
+                ) : (
+                  "Final Approved Assets"
+                )}
+              </h1>
+              <div className="flex gap-2">
+                <button onClick={handleDownloadJSON} className="px-6 py-2 bg-[var(--color-ink)] text-white font-bold hover:brightness-110 flex items-center gap-2">
+                  <FileText size={16} /> Export JSON
+                </button>
+                <button onClick={() => setIsExporting(false)} className="px-6 py-2 bg-black/10 font-bold hover:bg-black/20">Close</button>
+              </div>
             </div>
-          </div>
           
           <div className="space-y-12">
             {/* Note: In a real app we'd parse nyor_content_bundle from localStorage here. For simplicity we can just re-read it */}
@@ -374,6 +383,7 @@ export default function QAGuardPage() {
                 </>
               );
             })()}
+          </div>
           </div>
         </div>
       )}
