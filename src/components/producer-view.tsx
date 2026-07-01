@@ -17,7 +17,7 @@ export function ProducerView() {
     ];
     const idx = keys.indexOf(key);
     if (idx === keys.length - 1) return phase === "DONE";
-    return bundle && (bundle as any)[keys[idx + 1]] !== undefined;
+    return !!bundle && (bundle as any)[key] !== undefined && (bundle as any)[keys[idx + 1]] !== undefined;
   };
 
   const isGenerating = (key: string) => {

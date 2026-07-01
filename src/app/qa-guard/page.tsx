@@ -198,13 +198,6 @@ export default function QAGuardPage() {
               {result.is_flagged ? (
                 <>
                   <button
-                    onClick={() => setIsExporting(true)}
-                    className="bg-black/10 text-black px-8 py-4 font-bold text-[17px] flex items-center gap-3 transition-transform hover:bg-black/20 active:scale-95"
-                  >
-                    <FileText size={20} />
-                    View Broken Assets
-                  </button>
-                  <button
                     onClick={handleFixIt}
                     disabled={isFixing}
                     className="bg-[var(--color-accent)] text-white px-8 py-4 font-bold text-[17px] flex items-center gap-3 transition-transform hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -235,155 +228,152 @@ export default function QAGuardPage() {
         )}
       </div>
 
-      {/* EXPORT / VIEW MODAL */}
-      {isExporting && (
-        <div className="fixed inset-0 bg-white z-50 overflow-y-auto p-12">
-          <div className="max-w-[800px] mx-auto animate-fade-in-up">
-            <div className="flex items-start justify-between mb-12">
-              <h1 className={`text-4xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'} flex flex-col`}>
-                {result?.is_flagged ? (
-                  <>
-                    <span>Rejected Assets</span>
-                    <span className="text-xl text-red-900/60 mt-2">(Review Mode)</span>
-                  </>
-                ) : (
-                  "Final Approved Assets"
-                )}
-              </h1>
-              <div className="flex gap-2">
-                <button onClick={handleDownloadJSON} className="px-6 py-2 bg-[var(--color-ink)] text-white font-bold hover:brightness-110 flex items-center gap-2">
-                  <FileText size={16} /> Export JSON
-                </button>
-                <button onClick={() => setIsExporting(false)} className="px-6 py-2 bg-black/10 font-bold hover:bg-black/20">Close</button>
-              </div>
+      {/* INLINE EXPORT / VIEW MODE */}
+      {(isExporting || result?.is_flagged) && (
+        <div className="w-full max-w-[1000px] mt-12 pt-12 border-t-2 border-black/10 animate-fade-in-up">
+          <div className="flex items-start justify-between mb-12">
+            <h1 className={`text-3xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'} flex flex-col`}>
+              {result?.is_flagged ? (
+                <>
+                  <span>Review Rejected Assets</span>
+                  <span className="text-lg text-red-900/60 mt-1">Highlighted items contain violations</span>
+                </>
+              ) : (
+                "Final Approved Assets"
+              )}
+            </h1>
+            <div className="flex gap-2">
+              <button onClick={handleDownloadJSON} className="px-6 py-2 bg-[var(--color-ink)] text-white font-bold hover:brightness-110 flex items-center gap-2">
+                <FileText size={16} /> Export JSON
+              </button>
             </div>
-            
-            <div className="space-y-12">
-              {/* Note: In a real app we'd parse nyor_content_bundle from localStorage here. For simplicity we can just re-read it */}
-              {(() => {
-                const bundle = JSON.parse(localStorage.getItem("nyor_content_bundle") || "{}");
-                const reasonsText = (result?.flag_reasons?.join(" ") || "").toLowerCase();
-                
-                const forbiddenWords = [
-                  "check out!", "try us now!", "amazing!", "i recommend", "guaranteed leads",
-                  "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com", "craigslist", "facebook groups",
-                  "start syncing", "automatic sync", "real-time sync"
-                ];
+          </div>
+          
+          <div className="space-y-12">
+            {/* Note: In a real app we'd parse nyor_content_bundle from localStorage here. For simplicity we can just re-read it */}
+            {(() => {
+              const bundle = JSON.parse(localStorage.getItem("nyor_content_bundle") || "{}");
+              const reasonsText = (result?.flag_reasons?.join(" ") || "").toLowerCase();
+              
+              const forbiddenWords = [
+                "check out!", "try us now!", "amazing!", "i recommend", "guaranteed leads",
+                "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com", "craigslist", "facebook groups",
+                "start syncing", "automatic sync", "real-time sync"
+              ];
 
-                const hasForbidden = (text: string) => {
-                  if (!text) return false;
-                  const t = text.toLowerCase();
-                  return forbiddenWords.some(w => t.includes(w));
-                };
+              const hasForbidden = (text: string) => {
+                if (!text) return false;
+                const t = text.toLowerCase();
+                return forbiddenWords.some(w => t.includes(w));
+              };
 
-                const isRedditBroken = result?.is_flagged && (reasonsText.includes("reddit") || hasForbidden(bundle.reddit_post));
-                const isLinkedInBroken = result?.is_flagged && (reasonsText.includes("linkedin") || hasForbidden(bundle.linkedin_post));
-                const isCaptionsBroken = result?.is_flagged && (reasonsText.includes("caption") || hasForbidden(bundle.short_captions?.join(" ")));
-                const is15sBroken = result?.is_flagged && (reasonsText.includes("15s") || reasonsText.includes("15-second") || hasForbidden(bundle.video_script_15s));
-                const is90sBroken = result?.is_flagged && (reasonsText.includes("90s") || reasonsText.includes("90-second") || hasForbidden(bundle.video_script_90s));
-                const isYoutubeBroken = result?.is_flagged && (reasonsText.includes("youtube") || hasForbidden(bundle.youtube_script));
-                const isBlogBroken = result?.is_flagged && (reasonsText.includes("blog") || reasonsText.includes("seo") || hasForbidden(bundle.blog_outline));
+              const isRedditBroken = result?.is_flagged && (reasonsText.includes("reddit") || hasForbidden(bundle.reddit_post));
+              const isLinkedInBroken = result?.is_flagged && (reasonsText.includes("linkedin") || hasForbidden(bundle.linkedin_post));
+              const isCaptionsBroken = result?.is_flagged && (reasonsText.includes("caption") || hasForbidden(bundle.short_captions?.join(" ")));
+              const is15sBroken = result?.is_flagged && (reasonsText.includes("15s") || reasonsText.includes("15-second") || hasForbidden(bundle.video_script_15s));
+              const is90sBroken = result?.is_flagged && (reasonsText.includes("90s") || reasonsText.includes("90-second") || hasForbidden(bundle.video_script_90s));
+              const isYoutubeBroken = result?.is_flagged && (reasonsText.includes("youtube") || hasForbidden(bundle.youtube_script));
+              const isBlogBroken = result?.is_flagged && (reasonsText.includes("blog") || reasonsText.includes("seo") || hasForbidden(bundle.blog_outline));
 
-                const getHighlightClass = (isBroken: boolean) => 
-                  isBroken ? "border-l-4 border-red-500 bg-red-50/30 -ml-4 pl-4 py-2" : "";
+              const getHighlightClass = (isBroken: boolean) => 
+                isBroken ? "border-l-4 border-red-500 bg-red-50/50 -ml-4 pl-4 py-4 rounded-r" : "";
 
-                return (
-                  <>
-                    <div className="space-y-4 relative group">
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">Campaign Universal Hook</h2>
-                        <CopyButton text={bundle.hook} />
-                      </div>
-                      <div className="bg-[var(--color-accent)] text-white p-6 text-2xl font-black italic shadow-sm">"{bundle.hook}"</div>
+              return (
+                <>
+                  <div className="space-y-4 relative group">
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">Campaign Universal Hook</h2>
+                      <CopyButton text={bundle.hook} />
                     </div>
+                    <div className="bg-[var(--color-accent)] text-white p-6 text-2xl font-black italic shadow-sm">"{bundle.hook}"</div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(isRedditBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          Reddit Post
-                          {isRedditBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={bundle.reddit_post} />
-                      </div>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.reddit_post}</div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(isRedditBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        Reddit Post
+                        {isRedditBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={bundle.reddit_post} />
                     </div>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.reddit_post}</div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(isLinkedInBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          LinkedIn Post
-                          {isLinkedInBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={bundle.linkedin_post} />
-                      </div>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.linkedin_post}</div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(isLinkedInBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        LinkedIn Post
+                        {isLinkedInBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={bundle.linkedin_post} />
                     </div>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.linkedin_post}</div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(isCaptionsBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          Short Captions
-                          {isCaptionsBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={bundle.short_captions?.join("\n\n")} />
-                      </div>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">
-                        <ul className="list-disc pl-5 space-y-2">
-                          {bundle.short_captions?.map((cap: string, i: number) => (
-                            <li key={i}>{cap}</li>
-                          ))}
-                        </ul>
-                      </div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(isCaptionsBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        Short Captions
+                        {isCaptionsBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={bundle.short_captions?.join("\n\n")} />
                     </div>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">
+                      <ul className="list-disc pl-5 space-y-2">
+                        {bundle.short_captions?.map((cap: string, i: number) => (
+                          <li key={i}>{cap}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(is15sBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          15s Video Script
-                          {is15sBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={bundle.video_script_15s} />
-                      </div>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.video_script_15s}</div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(is15sBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        15s Video Script
+                        {is15sBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={bundle.video_script_15s} />
                     </div>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.video_script_15s}</div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(is90sBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          90s Video Script
-                          {is90sBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={bundle.video_script_90s} />
-                      </div>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.video_script_90s}</div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(is90sBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        90s Video Script
+                        {is90sBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={bundle.video_script_90s} />
                     </div>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.video_script_90s}</div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(isYoutubeBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          Full YouTube Script
-                          {isYoutubeBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={bundle.youtube_script} />
-                      </div>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.youtube_script}</div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(isYoutubeBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        Full YouTube Script
+                        {isYoutubeBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={bundle.youtube_script} />
                     </div>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.youtube_script}</div>
+                  </div>
 
-                    <div className={`space-y-4 relative group ${getHighlightClass(isBlogBroken)}`}>
-                      <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                          SEO Blog Outline
-                          {isBlogBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
-                        </h2>
-                        <CopyButton text={`${bundle.seo_headline}\n\n${bundle.blog_outline}`} />
-                      </div>
-                      <h3 className="text-xl font-bold mt-2">{bundle.seo_headline}</h3>
-                      <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.blog_outline}</div>
+                  <div className={`space-y-4 relative group ${getHighlightClass(isBlogBroken)}`}>
+                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                      <h2 className="text-2xl font-bold flex items-center gap-2">
+                        SEO Blog Outline
+                        {isBlogBroken && <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded">Flagged</span>}
+                      </h2>
+                      <CopyButton text={`${bundle.seo_headline}\n\n${bundle.blog_outline}`} />
                     </div>
-                  </>
-                );
-              })()}
-            </div>
+                    <h3 className="text-xl font-bold mt-2">{bundle.seo_headline}</h3>
+                    <div className="bg-[var(--color-panel)] p-6 whitespace-pre-line text-[15px]">{bundle.blog_outline}</div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
