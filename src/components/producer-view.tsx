@@ -8,6 +8,43 @@ export function ProducerView() {
   const router = useRouter();
   const { topic, phase, urls, scrapedUrls, bundle, error } = useProducer();
 
+  const isDone = (key: string) => {
+    if (phase === "DONE" && bundle) return true;
+    const keys = [
+      "hook", "linkedin_post", "reddit_post", "short_captions", 
+      "claims_used", "chosen_cta", "video_script_15s", 
+      "video_script_90s", "youtube_script", "seo_headline", "blog_outline"
+    ];
+    const idx = keys.indexOf(key);
+    if (idx === keys.length - 1) return phase === "DONE";
+    return bundle && bundle[keys[idx + 1]] !== undefined;
+  };
+
+  const isGenerating = (key: string) => {
+    if (phase === "DONE") return false;
+    const keys = [
+      "hook", "linkedin_post", "reddit_post", "short_captions", 
+      "claims_used", "chosen_cta", "video_script_15s", 
+      "video_script_90s", "youtube_script", "seo_headline", "blog_outline"
+    ];
+    const idx = keys.indexOf(key);
+    const currentExists = bundle && bundle[key] !== undefined;
+    if (idx === keys.length - 1) return currentExists && phase !== "DONE";
+    const nextExists = bundle && bundle[keys[idx + 1]] !== undefined;
+    return currentExists && !nextExists;
+  };
+
+  const renderState = (key: string, whiteText = false) => {
+    if (isGenerating(key)) {
+      return (
+        <span className={`animate-pulse flex items-center gap-2 font-bold ${whiteText ? 'text-white/80' : 'text-[var(--color-accent)]'}`}>
+          <Loader2 size={16} className="animate-spin" /> Generating...
+        </span>
+      );
+    }
+    return <span className={`${whiteText ? 'text-white/40' : 'text-black/20'}`}>Waiting for LLM...</span>;
+  };
+
   const proceedToQA = () => {
     // Save the bundle for QA guard
     if (bundle) {
@@ -76,9 +113,9 @@ export function ProducerView() {
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/80">
                     <Type size={16} /> Campaign Universal Hook
                   </div>
-                  <p className="text-2xl lg:text-3xl font-black leading-tight">
-                    "{bundle?.hook || <span className="text-white/40 animate-pulse">Drafting the core premise...</span>}"
-                  </p>
+                  <div className="text-2xl lg:text-3xl font-black leading-tight min-h-[40px]">
+                    {isDone("hook") ? `"${bundle.hook}"` : renderState("hook", true)}
+                  </div>
                 </div>
                 
                 {/* LinkedIn Post */}
@@ -86,9 +123,9 @@ export function ProducerView() {
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-600">
                     <MessageSquare size={16} /> LinkedIn Post
                   </div>
-                  <p className="text-[15px] text-black/80 leading-relaxed whitespace-pre-line min-h-[100px]">
-                    {bundle?.linkedin_post || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
-                  </p>
+                  <div className="text-[15px] text-black/80 leading-relaxed whitespace-pre-line min-h-[100px]">
+                    {isDone("linkedin_post") ? bundle.linkedin_post : renderState("linkedin_post")}
+                  </div>
                 </div>
 
                 {/* Video Scripts */}
@@ -100,15 +137,15 @@ export function ProducerView() {
                   <div className="space-y-4">
                     <div>
                       <span className="text-xs font-bold text-black/50 block mb-1">15s TikTok/Reels</span>
-                      <p className="text-sm text-black/80 italic leading-relaxed">
-                        {bundle?.video_script_15s || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
-                      </p>
+                      <div className="text-sm text-black/80 italic leading-relaxed min-h-[40px]">
+                        {isDone("video_script_15s") ? bundle.video_script_15s : renderState("video_script_15s")}
+                      </div>
                     </div>
                     <div>
                       <span className="text-xs font-bold text-black/50 block mb-1">90s Deep Dive</span>
-                      <p className="text-sm text-black/80 italic leading-relaxed">
-                        {bundle?.video_script_90s || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
-                      </p>
+                      <div className="text-sm text-black/80 italic leading-relaxed min-h-[40px]">
+                        {isDone("video_script_90s") ? bundle.video_script_90s : renderState("video_script_90s")}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -118,9 +155,9 @@ export function ProducerView() {
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-600">
                     <Play size={16} /> Full YouTube Script
                   </div>
-                  <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line">
-                    {bundle?.youtube_script || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
-                  </p>
+                  <div className="text-sm text-black/80 leading-relaxed whitespace-pre-line min-h-[60px]">
+                    {isDone("youtube_script") ? bundle.youtube_script : renderState("youtube_script")}
+                  </div>
                 </div>
 
                 {/* SEO & Blog */}
@@ -128,12 +165,12 @@ export function ProducerView() {
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--color-accent)]">
                     <Type size={16} /> SEO Blog Outline
                   </div>
-                  <h3 className="font-bold text-lg leading-tight">
-                    {bundle?.seo_headline || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
+                  <h3 className="font-bold text-lg leading-tight min-h-[28px]">
+                    {isDone("seo_headline") ? bundle.seo_headline : renderState("seo_headline")}
                   </h3>
-                  <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line">
-                    {bundle?.blog_outline || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
-                  </p>
+                  <div className="text-sm text-black/80 leading-relaxed whitespace-pre-line min-h-[60px]">
+                    {isDone("blog_outline") ? bundle.blog_outline : renderState("blog_outline")}
+                  </div>
                 </div>
 
                 {/* Meta & Assets */}
@@ -142,19 +179,19 @@ export function ProducerView() {
                     <span className="text-xs font-bold uppercase tracking-widest text-orange-600 block mb-3 flex items-center gap-2">
                       <MessageSquare size={16} /> Reddit Post
                     </span>
-                    <p className="text-[15px] text-black/80 leading-relaxed whitespace-pre-line bg-white p-4 border border-black/10">
-                      {bundle?.reddit_post || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
-                    </p>
+                    <div className="text-[15px] text-black/80 leading-relaxed whitespace-pre-line bg-white p-4 border border-black/10 min-h-[80px]">
+                      {isDone("reddit_post") ? bundle.reddit_post : renderState("reddit_post")}
+                    </div>
                   </div>
 
                   <div>
                     <span className="text-xs font-bold uppercase tracking-widest text-black/50 block mb-3">
                       Short Captions
                     </span>
-                    <ul className="list-disc pl-5 space-y-2 text-sm text-black/80">
-                      {bundle?.short_captions ? bundle.short_captions.map((cap: string, i: number) => (
+                    <ul className="list-disc pl-5 space-y-2 text-sm text-black/80 min-h-[40px]">
+                      {isDone("short_captions") ? bundle.short_captions?.map((cap: string, i: number) => (
                         <li key={i}>{cap}</li>
-                      )) : <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
+                      )) : renderState("short_captions")}
                     </ul>
                   </div>
 
@@ -162,10 +199,10 @@ export function ProducerView() {
                     <span className="text-xs font-bold uppercase tracking-widest text-black/50 block mb-3">
                       Claims Used
                     </span>
-                    <div className="flex flex-wrap gap-2">
-                      {bundle?.claims_used ? bundle.claims_used.map((claim: string, i: number) => (
+                    <div className="flex flex-wrap gap-2 min-h-[24px]">
+                      {isDone("claims_used") ? bundle.claims_used?.map((claim: string, i: number) => (
                         <span key={i} className="text-xs font-bold bg-green-100 text-green-800 px-2 py-1">{claim}</span>
-                      )) : <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
+                      )) : renderState("claims_used")}
                     </div>
                   </div>
 
@@ -173,8 +210,8 @@ export function ProducerView() {
                     <span className="text-xs font-bold uppercase tracking-widest text-black/50 block mb-3">
                       Approved CTA Used
                     </span>
-                    <div className="font-bold text-[var(--color-ink)] p-3 bg-white border border-black/10">
-                      {bundle?.chosen_cta || <span className="text-black/20 animate-pulse">Waiting for LLM...</span>}
+                    <div className="font-bold text-[var(--color-ink)] p-3 bg-white border border-black/10 min-h-[48px]">
+                      {isDone("chosen_cta") ? bundle.chosen_cta : renderState("chosen_cta")}
                     </div>
                   </div>
 
