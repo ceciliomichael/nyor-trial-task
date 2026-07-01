@@ -92,8 +92,9 @@ export default function QAGuardPage() {
       if (!res.ok) throw new Error("Fix API failed.");
 
       const data = await res.json();
-      // Overwrite the broken bundle with the fixed one
-      localStorage.setItem("nyor_content_bundle", JSON.stringify(data.asset));
+      // Merge the surgically fixed assets back into the original bundle
+      const fixedBundle = { ...bundle, ...data.asset };
+      localStorage.setItem("nyor_content_bundle", JSON.stringify(fixedBundle));
       
       // Re-evaluate the new bundle
       runQA();
