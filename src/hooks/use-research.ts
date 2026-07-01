@@ -60,7 +60,7 @@ export function useResearch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const topics = object?.topics?.filter((t): t is Topic => 
+  const topics = (object?.topics?.filter((t: any) => 
     !!t && 
     !!t.topic_name &&
     !!t.target_icp &&
@@ -68,7 +68,7 @@ export function useResearch() {
     !!t.allspaces_solution_angle &&
     t.content_potential !== undefined &&
     t.recommended_formats !== undefined
-  ) || [];
+  ) as unknown as Topic[]) || [];
   
   // Clean and normalize scores, then sort by highest potential
   const sortedTopics = [...topics].sort((a, b) => {

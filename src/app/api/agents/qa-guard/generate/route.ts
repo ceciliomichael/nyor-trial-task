@@ -71,7 +71,6 @@ ${brandBrief}
     const { object } = await generateObject({
       model: defaultModel,
       schema: QAGuardOutputSchema,
-      mode: "json",
       system: systemPrompt,
       prompt: `TOPIC CONTEXT:\n${JSON.stringify(topic, null, 2)}\n\nCONTENT BUNDLE TO EVALUATE:\n${JSON.stringify(bundle, null, 2)}\n\nEvaluate the content bundle according to the Brand Brief. Be flexible with how the score is represented (decimals/whole) internally but output a valid number for the schema.\n\nCRITICAL RULE: If ANY check inside the 'checks' object is false, you MUST set 'is_flagged' to true.`,
       temperature: 0.0,

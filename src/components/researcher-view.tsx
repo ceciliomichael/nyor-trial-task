@@ -61,7 +61,7 @@ export function ResearcherView() {
               
               // If the AI is done generating this topic, render the final card
               if (topic) {
-                return <TopicCard key={i} topic={topic} isTopRanked={i === 0} />;
+                return <TopicCard key={i} topic={topic as any} isTopRanked={i === 0} />;
               }
               
               // Otherwise, render the pending/active placeholder

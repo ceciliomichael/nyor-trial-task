@@ -35,7 +35,6 @@ export async function POST(req: Request) {
     const { object } = await generateObject({
       model: defaultModel,
       schema: SingleTopicSchema,
-      mode: "json", // Important for local models
       system: systemPrompt,
       prompt: `THEME: "${theme}"\n\n--- URL: ${url} ---\n--- TITLE: ${title} ---\n\n${deepContent}\n\nExtract exactly ONE specific, highly-grounded pain point from this text. Ensure you set source_url to ${url}.`
     });

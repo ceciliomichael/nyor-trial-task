@@ -17,7 +17,7 @@ export function ProducerView() {
     ];
     const idx = keys.indexOf(key);
     if (idx === keys.length - 1) return phase === "DONE";
-    return bundle && bundle[keys[idx + 1]] !== undefined;
+    return bundle && (bundle as any)[keys[idx + 1]] !== undefined;
   };
 
   const isGenerating = (key: string) => {
@@ -28,9 +28,9 @@ export function ProducerView() {
       "video_script_90s", "youtube_script", "seo_headline", "blog_outline"
     ];
     const idx = keys.indexOf(key);
-    const currentExists = bundle && bundle[key] !== undefined;
-    if (idx === keys.length - 1) return currentExists && phase !== "DONE";
-    const nextExists = bundle && bundle[keys[idx + 1]] !== undefined;
+    const currentExists = bundle && (bundle as any)[key] !== undefined;
+    if (idx === keys.length - 1) return currentExists;
+    const nextExists = bundle && (bundle as any)[keys[idx + 1]] !== undefined;
     return currentExists && !nextExists;
   };
 
@@ -114,7 +114,7 @@ export function ProducerView() {
                     <Type size={16} /> Campaign Universal Hook
                   </div>
                   <div className="text-2xl lg:text-3xl font-black leading-tight min-h-[40px]">
-                    {isDone("hook") ? `"${bundle.hook}"` : renderState("hook", true)}
+                    {isDone("hook") ? `"${bundle?.hook}"` : renderState("hook", true)}
                   </div>
                 </div>
                 
@@ -124,7 +124,7 @@ export function ProducerView() {
                     <MessageSquare size={16} /> LinkedIn Post
                   </div>
                   <div className="text-[15px] text-black/80 leading-relaxed whitespace-pre-line min-h-[100px]">
-                    {isDone("linkedin_post") ? bundle.linkedin_post : renderState("linkedin_post")}
+                    {isDone("linkedin_post") ? bundle?.linkedin_post : renderState("linkedin_post")}
                   </div>
                 </div>
 
@@ -138,13 +138,13 @@ export function ProducerView() {
                     <div>
                       <span className="text-xs font-bold text-black/50 block mb-1">15s TikTok/Reels</span>
                       <div className="text-sm text-black/80 italic leading-relaxed min-h-[40px]">
-                        {isDone("video_script_15s") ? bundle.video_script_15s : renderState("video_script_15s")}
+                        {isDone("video_script_15s") ? bundle?.video_script_15s : renderState("video_script_15s")}
                       </div>
                     </div>
                     <div>
                       <span className="text-xs font-bold text-black/50 block mb-1">90s Deep Dive</span>
                       <div className="text-sm text-black/80 italic leading-relaxed min-h-[40px]">
-                        {isDone("video_script_90s") ? bundle.video_script_90s : renderState("video_script_90s")}
+                        {isDone("video_script_90s") ? bundle?.video_script_90s : renderState("video_script_90s")}
                       </div>
                     </div>
                   </div>
@@ -156,7 +156,7 @@ export function ProducerView() {
                     <Play size={16} /> Full YouTube Script
                   </div>
                   <div className="text-sm text-black/80 leading-relaxed whitespace-pre-line min-h-[60px]">
-                    {isDone("youtube_script") ? bundle.youtube_script : renderState("youtube_script")}
+                    {isDone("youtube_script") ? bundle?.youtube_script : renderState("youtube_script")}
                   </div>
                 </div>
 
@@ -166,10 +166,10 @@ export function ProducerView() {
                     <Type size={16} /> SEO Blog Outline
                   </div>
                   <h3 className="font-bold text-lg leading-tight min-h-[28px]">
-                    {isDone("seo_headline") ? bundle.seo_headline : renderState("seo_headline")}
+                    {isDone("seo_headline") ? bundle?.seo_headline : renderState("seo_headline")}
                   </h3>
                   <div className="text-sm text-black/80 leading-relaxed whitespace-pre-line min-h-[60px]">
-                    {isDone("blog_outline") ? bundle.blog_outline : renderState("blog_outline")}
+                    {isDone("blog_outline") ? bundle?.blog_outline : renderState("blog_outline")}
                   </div>
                 </div>
 
@@ -180,7 +180,7 @@ export function ProducerView() {
                       <MessageSquare size={16} /> Reddit Post
                     </span>
                     <div className="text-[15px] text-black/80 leading-relaxed whitespace-pre-line bg-white p-4 border border-black/10 min-h-[80px]">
-                      {isDone("reddit_post") ? bundle.reddit_post : renderState("reddit_post")}
+                      {isDone("reddit_post") ? bundle?.reddit_post : renderState("reddit_post")}
                     </div>
                   </div>
 
@@ -189,7 +189,7 @@ export function ProducerView() {
                       Short Captions
                     </span>
                     <ul className="list-disc pl-5 space-y-2 text-sm text-black/80 min-h-[40px]">
-                      {isDone("short_captions") ? bundle.short_captions?.map((cap: string, i: number) => (
+                      {isDone("short_captions") ? bundle?.short_captions?.map((cap: any, i: number) => (
                         <li key={i}>{cap}</li>
                       )) : renderState("short_captions")}
                     </ul>
@@ -200,7 +200,7 @@ export function ProducerView() {
                       Claims Used
                     </span>
                     <div className="flex flex-wrap gap-2 min-h-[24px]">
-                      {isDone("claims_used") ? bundle.claims_used?.map((claim: string, i: number) => (
+                      {isDone("claims_used") ? bundle?.claims_used?.map((claim: any, i: number) => (
                         <span key={i} className="text-xs font-bold bg-green-100 text-green-800 px-2 py-1">{claim}</span>
                       )) : renderState("claims_used")}
                     </div>
@@ -211,7 +211,7 @@ export function ProducerView() {
                       Approved CTA Used
                     </span>
                     <div className="font-bold text-[var(--color-ink)] p-3 bg-white border border-black/10 min-h-[48px]">
-                      {isDone("chosen_cta") ? bundle.chosen_cta : renderState("chosen_cta")}
+                      {isDone("chosen_cta") ? bundle?.chosen_cta : renderState("chosen_cta")}
                     </div>
                   </div>
 

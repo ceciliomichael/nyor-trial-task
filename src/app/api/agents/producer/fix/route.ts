@@ -20,7 +20,6 @@ export async function POST(req: Request) {
     const { object } = await generateObject({
       model: defaultModel,
       schema: ProducerFullBundleSchema.partial(),
-      mode: "json", // Local models need this to bypass tool-call mode
       system: systemPrompt,
       prompt: `THE QA GUARD HAS REJECTED SPECIFIC PARTS OF YOUR PREVIOUS CONTENT BUNDLE.
 
