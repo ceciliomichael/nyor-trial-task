@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateObject } from "ai";
+import { streamObject } from "ai";
 import { defaultModel } from "@/lib/llm-client";
 import { ProducerFullBundleSchema } from "@/lib/schemas";
 import fs from "fs/promises";
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const { object } = await generateObject({
+    const result = await streamObject({
       model: defaultModel,
       schema,
       mode: "json", // Local models need this to bypass tool-call mode
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       temperature: 0.5,
     });
 
-    return NextResponse.json({ asset: object });
+    return result.toTextStreamResponse();
   } catch (error: any) {
     console.error("Producer Generate Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });

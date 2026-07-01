@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Topic } from "@/components/topic-card";
+import { experimental_useObject as useObject } from "@ai-sdk/react";
+import { ProducerFullBundleSchema } from "@/lib/schemas";
 
 export function useProducer() {
   const [topic, setTopic] = useState<Topic | null>(null);
@@ -11,8 +13,18 @@ export function useProducer() {
   const [phase, setPhase] = useState<"INITIALIZING" | "SEARCHING" | "SCRAPING" | "GENERATING_BUNDLE" | "DONE">("INITIALIZING");
   const [urls, setUrls] = useState<{url: string, title: string}[]>([]);
   const [scrapedUrls, setScrapedUrls] = useState<string[]>([]);
-  const [bundle, setBundle] = useState<any>({});
   const [error, setError] = useState<string | null>(null);
+
+  const { object, submit } = useObject({
+    api: "/api/agents/producer/generate-asset",
+    schema: ProducerFullBundleSchema,
+    onFinish: (data) => {
+      setPhase("DONE");
+    },
+    onError: (err) => {
+      setError(err.message);
+    }
+  });
 
   useEffect(() => {
     if (hasRun.current) return;
@@ -29,23 +41,8 @@ export function useProducer() {
     
     const runPipeline = async () => {
       try {
-        const webContext = localStorage.getItem("nyor_web_context") || "No external context provided.";
-
-        // 3. Generate Phase (Single Shot)
         setPhase("GENERATING_BUNDLE" as any);
-        
-        const genRes = await fetch("/api/agents/producer/generate-asset", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic: parsedTopic })
-        });
-        
-        if (!genRes.ok) throw new Error("Agent 2 failed to generate the bundle.");
-        
-        const data = await genRes.json();
-        setBundle(data.asset);
-        
-        setPhase("DONE");
+        submit({ topic: parsedTopic });
       } catch (err: any) {
         setError(err.message);
       }
@@ -55,5 +52,5 @@ export function useProducer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { topic, phase, urls, scrapedUrls, bundle, error };
+  return { topic, phase, urls, scrapedUrls, bundle: object, error };
 }
