@@ -64,8 +64,14 @@ ${brandBrief}`;
       schema: QAGuardOutputSchema,
       mode: "json",
       system: systemPrompt,
-      prompt: `TOPIC CONTEXT:\n${JSON.stringify(topic, null, 2)}\n\nCONTENT BUNDLE TO EVALUATE:\n${JSON.stringify(bundle, null, 2)}\n\nEvaluate the content bundle according to the Brand Brief. Be flexible with how the score is represented (decimals/whole) internally but output a valid number for the schema.`,
+      prompt: `TOPIC CONTEXT:\n${JSON.stringify(topic, null, 2)}\n\nCONTENT BUNDLE TO EVALUATE:\n${JSON.stringify(bundle, null, 2)}\n\nEvaluate the content bundle according to the Brand Brief. Be flexible with how the score is represented (decimals/whole) internally but output a valid number for the schema.\n\nCRITICAL RULE: If ANY check inside the 'checks' object is false, you MUST set 'is_flagged' to true.`,
     });
+
+    // Safety override: if the LLM hallucinated a false negative, force it to true.
+    const hasFailedCheck = Object.values(object.checks).some(val => val === false);
+    if (hasFailedCheck && !object.is_flagged) {
+      object.is_flagged = true;
+    }
 
     return NextResponse.json({ evaluation: object });
   } catch (error: any) {
