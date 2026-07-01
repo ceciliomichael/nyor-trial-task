@@ -39,8 +39,8 @@ export async function POST(req: Request) {
       schema: ResearcherOutputSchema,
       mode: "json", // Important for local models
       system: systemPrompt,
-      prompt: `THEME: "${theme}"\n\n--- REAL WORLD CONTEXT (10 LIVE WEB PAGES) ---\n${webContext}\n\nBased on the 10 web pages above, extract and rank 10 grounded topics. You MUST return exactly the JSON object requested.\n\n🚨 STRICT BRAND ENFORCEMENT WARNING 🚨\nNEVER USE COMPETITOR NAMES (e.g. Airbnb, Vrbo, Booking.com, Zillow, Peerspace) in your topic_name, target_icp, or topic_description. If a source URL mentions them, generalize them as "legacy platforms" or "other listing sites".`,
-      temperature: 0.3, 
+      prompt: `THEME: "${theme}"\n\n--- REAL WORLD CONTEXT (10 LIVE WEB PAGES) ---\n${webContext}\n\nBased on the 10 web pages above, extract and rank 10 grounded topics. You MUST return exactly the JSON object requested.\n\n<strict_brand_enforcement>\nNEVER USE COMPETITOR NAMES (e.g. Airbnb, Vrbo, Booking.com, Zillow, Peerspace) in your topic_name, target_icp, or topic_description. If a source URL mentions them, generalize them as "legacy platforms" or "other listing sites".\n</strict_brand_enforcement>`,
+      temperature: 0.7, 
     });
 
     return result.toTextStreamResponse();

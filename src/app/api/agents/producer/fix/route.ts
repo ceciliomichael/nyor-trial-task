@@ -35,13 +35,10 @@ ${JSON.stringify(qaFeedback, null, 2)}
 
 INSTRUCTION: You must rewrite the entire bundle to perfectly address the QA Guard's feedback. Do not repeat the same mistakes. Ensure all phrasing strictly complies with the Brand Brief.
 
-CRITICAL: DO NOT output nested JSON objects inside the string fields. Write the content as raw, human-readable text using markdown, newlines, and bullet points. Never output stringified JSON.
-
-🚨 STRICT BRAND ENFORCEMENT WARNING 🚨
-1. NEVER USE COMPETITOR NAMES (e.g. Airbnb, Vrbo, Booking.com). Replace them with generic terms like "legacy platforms" or "other listing sites".
-2. NEVER assert that a unified management dashboard currently exists or that "everything lives on one dashboard" today. You must explicitly phrase all management features as a future goal: "We are building toward..." 
-3. ONLY assert listing and discovery features as currently live (e.g., "List any space free on AllSpaces").
-4. USE EXACTLY ONE APPROVED CTA per piece. DO NOT PARAPHRASE THE CTA. You must copy and paste the exact string of the chosen CTA (e.g., "It's free to list at AllSpaces.com") word-for-word into the end of your content.`,
+<strict_brand_enforcement>
+NEVER USE COMPETITOR NAMES (e.g. Airbnb, Vrbo, Booking.com, Zillow, Peerspace). NEVER assert that a unified management dashboard currently exists; it is a goal we are "building toward". DO NOT PARAPHRASE THE CTA. You must copy and paste the exact string of the chosen CTA word-for-word into the end of your content.
+</strict_brand_enforcement>`,
+      temperature: 0.5,
     });
 
     return NextResponse.json({ asset: object });

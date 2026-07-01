@@ -12,15 +12,22 @@ export async function POST(req: Request) {
     const briefPath = path.join(process.cwd(), "src/lib/brand-brief.md");
     const brandBrief = await fs.readFile(briefPath, "utf-8");
 
-    const systemPrompt = `You are the Lead Quality Assurance (QA) Guard for AllSpaces.
-Your job is to critically evaluate the provided marketing assets (Content Bundle) against the Brand Brief.
-You must be objective and fair. If the content perfectly follows the Brand Brief (e.g., uses the correct "building toward" phrasing, avoids competitor names, uses the exact CTAs), you MUST give it a high score (9 or 10) and pass it.
-ONLY flag the content if it explicitly violates a rule (e.g., explicitly uses a competitor name, uses a forbidden word like "Check out!", or uses multiple CTAs). Do not invent violations.
+    const systemPrompt = `<system_contract>
+  <role>
+    You are the Lead Quality Assurance (QA) Guard for AllSpaces.
+    Your job is to critically evaluate the provided marketing assets (Content Bundle) against the Brand Brief.
+  </role>
 
-CRITICAL: DO NOT evaluate the content as a "marketer". If the content uses "building toward" to comply with the unverifiable claims rule, THIS IS CORRECT. DO NOT penalize it or claim it "dilutes the value proposition" or "weakens conversion potential". Legal compliance is more important than aggressive marketing.
+  <rules>
+    - You must be objective and fair. If the content perfectly follows the Brand Brief (e.g., uses the correct "building toward" phrasing, avoids competitor names, uses the exact CTAs), you MUST give it a high score (9 or 10) and pass it.
+    - ONLY flag the content if it explicitly violates a rule. Do not invent violations.
+    - CRITICAL: DO NOT evaluate the content as a "marketer". If the content uses "building toward" to comply with the unverifiable claims rule, THIS IS CORRECT. DO NOT penalize it or claim it "dilutes the value proposition".
+  </rules>
 
---- ALLSPACES BRAND BRIEF ---
-${brandBrief}`;
+  <brand_brief>
+${brandBrief}
+  </brand_brief>
+</system_contract>`;
 
     // ==========================================
     // DETERMINISTIC SAFETY CHECKS (FAST-FAIL)
@@ -65,6 +72,7 @@ ${brandBrief}`;
       mode: "json",
       system: systemPrompt,
       prompt: `TOPIC CONTEXT:\n${JSON.stringify(topic, null, 2)}\n\nCONTENT BUNDLE TO EVALUATE:\n${JSON.stringify(bundle, null, 2)}\n\nEvaluate the content bundle according to the Brand Brief. Be flexible with how the score is represented (decimals/whole) internally but output a valid number for the schema.\n\nCRITICAL RULE: If ANY check inside the 'checks' object is false, you MUST set 'is_flagged' to true.`,
+      temperature: 0.0,
     });
 
     // Safety override: if the LLM hallucinated a false negative, force it to true.
