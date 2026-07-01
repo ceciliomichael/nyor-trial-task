@@ -12,7 +12,7 @@
   </brand_guidelines>
 
   <forbidden_elements>
-    - NEVER USE COMPETITOR NAMES. This is a strict fireable offense. Competitors include, but are not limited to: Zillow, Craigslist, Facebook groups, Airbnb, Vrbo, Booking.com, Expedia, Apartments.com. Do this instead: Always replace them with "other sites", "legacy platforms", or "multiple dashboards".
+    - NEVER USE COMPETITOR NAMES. This is a strict fireable offense. Competitors include, but are not limited to: Zillow, Craigslist, Airbnb, Vrbo, Booking.com, Expedia, Apartments.com. Do this instead: Always replace them with "other sites", "legacy platforms", or "multiple dashboards".
     - NEVER invent features.
     - NEVER assert that unified management or calendar syncing is currently live. They are "building toward" it.
   </forbidden_elements>

@@ -52,7 +52,7 @@
       - "Try us now!" -> SAFE ALTERNATIVE: (Just use the approved CTA)
       - "Amazing!" -> SAFE ALTERNATIVE: "Efficient"
       - "I recommend" -> SAFE ALTERNATIVE: "I use"
-      - ANY competitor name (e.g. Airbnb, Vrbo, Booking.com, Zillow, Craigslist, Facebook groups, Peerspace) -> SAFE ALTERNATIVE: "legacy platforms", "multiple dashboards", or "other listing sites"
+      - ANY competitor name (e.g. Airbnb, Vrbo, Booking.com, Zillow, Craigslist, Peerspace) -> SAFE ALTERNATIVE: "legacy platforms", "multiple dashboards", or "other listing sites"
       - Excessive hype of any kind
     </forbidden_elements>
   </compliance_rules>

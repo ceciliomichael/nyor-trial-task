@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     
     const forbiddenPhrases = [
       "check out!", "try us now!", "amazing!", "i recommend", "guaranteed leads",
-      "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com", "craigslist", "facebook groups",
+      "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com", "craigslist",
       "start syncing", "automatic sync", "real-time sync"
     ];
 
