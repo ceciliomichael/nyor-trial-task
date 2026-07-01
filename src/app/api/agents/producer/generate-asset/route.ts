@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       schema,
       mode: "json", // Local models need this to bypass tool-call mode
       system: systemPrompt,
-      prompt: `TOPIC CONTEXT:\n${JSON.stringify(topic, null, 2)}\n\nDEEP CONTEXT (URL SCRAPED):\n${deepContext}\n\nINSTRUCTION: ${instruction}\n\n<strict_brand_enforcement>\nNEVER USE COMPETITOR NAMES (e.g. Airbnb, Vrbo, Booking.com, Zillow, Peerspace). NEVER assert that a unified management dashboard currently exists; it is a goal we are "building toward". DO NOT PARAPHRASE THE CTA. You must copy and paste the exact string of the chosen CTA word-for-word into the end of your content.\n</strict_brand_enforcement>`,
+      prompt: `TOPIC CONTEXT:\n${JSON.stringify(topic, null, 2)}\n\nDEEP CONTEXT (URL SCRAPED):\n${deepContext}\n\nINSTRUCTION: ${instruction}\n\n<strict_brand_enforcement>\nNEVER USE COMPETITOR NAMES (e.g. Airbnb, Vrbo, Booking.com, Zillow, Craigslist, Facebook groups, Peerspace). Instead, ALWAYS use the SAFE ALTERNATIVE: "other sites", "legacy platforms", or "multiple dashboards". NEVER assert that a unified management dashboard currently exists; it is a goal we are "building toward". DO NOT PARAPHRASE THE CTA. You must copy and paste the exact string of the chosen CTA word-for-word into the end of your content.\n</strict_brand_enforcement>`,
       temperature: 0.5,
     });
 

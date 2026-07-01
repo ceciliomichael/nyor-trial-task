@@ -43,15 +43,16 @@
       Any claim not verifiable as live today MUST be phrased as a goal — "AllSpaces is building toward..." — never asserted as current fact.
     </core_rule>
     <forbidden_elements>
-      NEVER USE THESE:
-      - "guaranteed leads"
-      - "posts everywhere automatically" (unless explicitly confirmed live/as a goal)
-      - ANY unverifiable claim (Definition: ANY claim that is not explicitly listed in the approved claims of this brand brief)
-      - "Check out!"
-      - "Try us now!"
-      - "Amazing!"
-      - "I recommend"
-      - ANY competitor name (e.g. Airbnb, Vrbo, Booking.com, Zillow, Peerspace)
+      NEVER USE THESE (Use the SAFE ALTERNATIVE instead):
+      - "guaranteed leads" -> SAFE ALTERNATIVE: "more visibility"
+      - "posts everywhere automatically" -> SAFE ALTERNATIVE: "we are building toward unified posting"
+      - "start syncing" / "automatic sync" / "real-time sync" -> SAFE ALTERNATIVE: "we are building toward unified calendar syncing"
+      - ANY unverifiable claim (Definition: ANY claim not explicitly listed in approved_claims)
+      - "Check out!" -> SAFE ALTERNATIVE: "Explore"
+      - "Try us now!" -> SAFE ALTERNATIVE: (Just use the approved CTA)
+      - "Amazing!" -> SAFE ALTERNATIVE: "Efficient"
+      - "I recommend" -> SAFE ALTERNATIVE: "I use"
+      - ANY competitor name (e.g. Airbnb, Vrbo, Booking.com, Zillow, Craigslist, Facebook groups, Peerspace) -> SAFE ALTERNATIVE: "legacy platforms", "multiple dashboards", or "other listing sites"
       - Excessive hype of any kind
     </forbidden_elements>
   </compliance_rules>
