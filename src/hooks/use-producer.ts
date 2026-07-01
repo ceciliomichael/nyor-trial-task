@@ -8,7 +8,7 @@ export function useProducer() {
   const hasRun = useRef(false);
   
   // UI states
-  const [phase, setPhase] = useState<"INITIALIZING" | "SEARCHING" | "SCRAPING" | "GENERATING_SOCIAL" | "GENERATING_VIDEO" | "GENERATING_BLOG" | "DONE">("INITIALIZING");
+  const [phase, setPhase] = useState<"INITIALIZING" | "SEARCHING" | "SCRAPING" | "GENERATING_BUNDLE" | "DONE">("INITIALIZING");
   const [urls, setUrls] = useState<{url: string, title: string}[]>([]);
   const [scrapedUrls, setScrapedUrls] = useState<string[]>([]);
   const [bundle, setBundle] = useState<any>({});
@@ -31,29 +31,19 @@ export function useProducer() {
       try {
         const webContext = localStorage.getItem("nyor_web_context") || "No external context provided.";
 
-        // 3. Generate Phase (Sequential)
-        const assetTypes = [
-          { type: "social", phase: "GENERATING_SOCIAL" },
-          { type: "video", phase: "GENERATING_VIDEO" },
-          { type: "blog", phase: "GENERATING_BLOG" }
-        ] as const;
-
-        let compiledBundle = {};
-
-        for (const step of assetTypes) {
-          setPhase(step.phase as any);
-          const genRes = await fetch("/api/agents/producer/generate-asset", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ topic: parsedTopic, assetType: step.type })
-          });
-          
-          if (genRes.ok) {
-            const data = await genRes.json();
-            compiledBundle = { ...compiledBundle, ...data.asset };
-            setBundle({ ...compiledBundle }); // Update UI sequentially
-          }
-        }
+        // 3. Generate Phase (Single Shot)
+        setPhase("GENERATING_BUNDLE" as any);
+        
+        const genRes = await fetch("/api/agents/producer/generate-asset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: parsedTopic })
+        });
+        
+        if (!genRes.ok) throw new Error("Agent 2 failed to generate the bundle.");
+        
+        const data = await genRes.json();
+        setBundle(data.asset);
         
         setPhase("DONE");
       } catch (err: any) {

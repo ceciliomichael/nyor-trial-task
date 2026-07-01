@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateObject } from "ai";
 import { defaultModel } from "@/lib/llm-client";
-import { ProducerSocialSchema, ProducerVideoSchema, ProducerBlogSchema } from "@/lib/schemas";
+import { ProducerFullBundleSchema } from "@/lib/schemas";
 import fs from "fs/promises";
 import path from "path";
 
@@ -17,21 +17,8 @@ export async function POST(req: Request) {
     
     let systemPrompt = `${basePrompt}\n\n--- ALLSPACES BRAND BRIEF ---\n${brandBrief}`;
 
-    let schema;
-    let instruction = "";
-    
-    if (assetType === "social") {
-      schema = ProducerSocialSchema;
-      instruction = "Generate the Social Media assets (LinkedIn, Reddit, Captions, Hook, CTA).";
-    } else if (assetType === "video") {
-      schema = ProducerVideoSchema;
-      instruction = "Generate the Video Scripts (15s, 90s, and full YouTube script).";
-    } else if (assetType === "blog") {
-      schema = ProducerBlogSchema;
-      instruction = "Generate the SEO Blog Outline and Headline.";
-    } else {
-      throw new Error("Invalid assetType");
-    }
+    const schema = ProducerFullBundleSchema;
+    const instruction = "Generate the full Content Bundle (Social Media assets, Video Scripts, and SEO Blog Outline).";
 
     // 1. Scrape the specific source URL so the LLM has real context, not just generic brand info
     let deepContext = "No specific source URL provided.";

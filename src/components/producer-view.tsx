@@ -55,12 +55,8 @@ export function ProducerView() {
             <div className="flex flex-col gap-6 animate-fade-in-up">
               <div className="flex items-center justify-between border-b-2 border-black/10 pb-4 mb-2">
                 <h2 className="font-bold text-xl flex items-center gap-2">
-                  {phase === "GENERATING_SOCIAL" ? (
-                    <><Loader2 size={20} className="animate-spin text-[var(--color-accent)]" /> Writing Social Assets...</>
-                  ) : phase === "GENERATING_VIDEO" ? (
-                    <><Loader2 size={20} className="animate-spin text-red-600" /> Writing Video Scripts...</>
-                  ) : phase === "GENERATING_BLOG" ? (
-                    <><Loader2 size={20} className="animate-spin text-green-600" /> Writing SEO Blog Outline...</>
+                  {phase === "GENERATING_BUNDLE" ? (
+                    <><Loader2 size={20} className="animate-spin text-[var(--color-accent)]" /> Generating Full Content Bundle...</>
                   ) : (
                     <><PenTool size={20} className="text-[var(--color-ink)]" /> Content Bundle Ready</>
                   )}
