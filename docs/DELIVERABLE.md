@@ -8,10 +8,11 @@ This is a Next.js web application using the Vercel AI SDK to orchestrate a 3-age
 * **Agent 3 (QA Guard):** Acts as the final gatekeeper. It evaluates the content strictly against the Brand Brief and outputs a score and boolean checklist. If any check fails, the pipeline halts and routes to an auto fix loop.
 
 ## 2. Prompts and Setup
-All agents are powered by deterministic JSON schema extraction.
-* **Agent 1 Setup:** Located in `src/app/api/agents/researcher/generate/route.ts`. It maps live web data to target ICPs.
-* **Agent 2 Setup:** Located in `src/app/api/agents/producer/generate-asset/route.ts`. The prompt explicitly forbids competitor names and unreleased features by providing safe alternative phrases.
-* **Agent 3 Setup:** Located in `src/app/api/agents/qa-guard/generate/route.ts`. It acts purely as a compliance officer.
+All agents are powered by deterministic JSON schema extraction and inherit from a central source of truth.
+* **Central Brand Brief:** Located in `src/lib/brand-brief.md`. This is the core compliance document read dynamically by the agents.
+* **Agent 1 Setup:** Route located in `src/app/api/agents/researcher/generate/route.ts`. The core prompt is in `src/app/api/agents/researcher/prompt.md`.
+* **Agent 2 Setup:** Route located in `src/app/api/agents/producer/generate-asset/route.ts` (and auto fix in `src/app/api/agents/producer/fix/route.ts`). The core prompt is in `src/app/api/agents/producer/prompt.md`. The prompt explicitly forbids competitor names by providing safe alternative phrases.
+* **Agent 3 Setup:** Route located in `src/app/api/agents/qa-guard/generate/route.ts`. The core prompt is in `src/app/api/agents/qa-guard/prompt.md`. It acts purely as a compliance officer.
 
 ## 3. Adversarial Run Results
 The QA Guard was tested against multiple dirty inputs.
