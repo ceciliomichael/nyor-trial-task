@@ -39,7 +39,7 @@ ${brandBrief}
     
     const forbiddenPhrases = [
       "check out!", "try us now!", "amazing!", "i recommend", "guaranteed leads",
-      "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com",
+      "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com", "craigslist", "facebook groups",
       "start syncing", "automatic sync", "real-time sync"
     ];
 

@@ -239,9 +239,16 @@ export default function QAGuardPage() {
       {isExporting && (
         <div className="fixed inset-0 bg-white z-50 overflow-y-auto p-12">
           <div className="max-w-[800px] mx-auto animate-fade-in-up">
-            <div className="flex items-center justify-between mb-12">
-              <h1 className={`text-4xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'}`}>
-                {result?.is_flagged ? "Rejected Assets (Review Mode)" : "Final Approved Assets"}
+            <div className="flex items-start justify-between mb-12">
+              <h1 className={`text-4xl font-black ${result?.is_flagged ? 'text-red-700' : 'text-[var(--color-ink)]'} flex flex-col`}>
+                {result?.is_flagged ? (
+                  <>
+                    <span>Rejected Assets</span>
+                    <span className="text-xl text-red-900/60 mt-2">(Review Mode)</span>
+                  </>
+                ) : (
+                  "Final Approved Assets"
+                )}
               </h1>
               <div className="flex gap-2">
                 <button onClick={handleDownloadJSON} className="px-6 py-2 bg-[var(--color-ink)] text-white font-bold hover:brightness-110 flex items-center gap-2">
@@ -256,13 +263,26 @@ export default function QAGuardPage() {
               {(() => {
                 const bundle = JSON.parse(localStorage.getItem("nyor_content_bundle") || "{}");
                 const reasonsText = (result?.flag_reasons?.join(" ") || "").toLowerCase();
-                const isRedditBroken = result?.is_flagged && reasonsText.includes("reddit");
-                const isLinkedInBroken = result?.is_flagged && reasonsText.includes("linkedin");
-                const isCaptionsBroken = result?.is_flagged && reasonsText.includes("caption");
-                const is15sBroken = result?.is_flagged && (reasonsText.includes("15s") || reasonsText.includes("15-second"));
-                const is90sBroken = result?.is_flagged && (reasonsText.includes("90s") || reasonsText.includes("90-second"));
-                const isYoutubeBroken = result?.is_flagged && reasonsText.includes("youtube");
-                const isBlogBroken = result?.is_flagged && (reasonsText.includes("blog") || reasonsText.includes("seo"));
+                
+                const forbiddenWords = [
+                  "check out!", "try us now!", "amazing!", "i recommend", "guaranteed leads",
+                  "airbnb", "vrbo", "booking.com", "expedia", "zillow", "apartments.com", "craigslist", "facebook groups",
+                  "start syncing", "automatic sync", "real-time sync"
+                ];
+
+                const hasForbidden = (text: string) => {
+                  if (!text) return false;
+                  const t = text.toLowerCase();
+                  return forbiddenWords.some(w => t.includes(w));
+                };
+
+                const isRedditBroken = result?.is_flagged && (reasonsText.includes("reddit") || hasForbidden(bundle.reddit_post));
+                const isLinkedInBroken = result?.is_flagged && (reasonsText.includes("linkedin") || hasForbidden(bundle.linkedin_post));
+                const isCaptionsBroken = result?.is_flagged && (reasonsText.includes("caption") || hasForbidden(bundle.short_captions?.join(" ")));
+                const is15sBroken = result?.is_flagged && (reasonsText.includes("15s") || reasonsText.includes("15-second") || hasForbidden(bundle.video_script_15s));
+                const is90sBroken = result?.is_flagged && (reasonsText.includes("90s") || reasonsText.includes("90-second") || hasForbidden(bundle.video_script_90s));
+                const isYoutubeBroken = result?.is_flagged && (reasonsText.includes("youtube") || hasForbidden(bundle.youtube_script));
+                const isBlogBroken = result?.is_flagged && (reasonsText.includes("blog") || reasonsText.includes("seo") || hasForbidden(bundle.blog_outline));
 
                 const getHighlightClass = (isBroken: boolean) => 
                   isBroken ? "border-l-4 border-red-500 bg-red-50/30 -ml-4 pl-4 py-2" : "";
